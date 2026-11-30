@@ -11,14 +11,14 @@ function mount() {
   const routes = new Map();
   let trusted = true;
   // Workspaces this fake host has opened. Tests fill it in with `trust()`;
-  // empty means "this host cannot enumerate roots" and the gate stays open.
-  const roots = [];
+  // null means "this host cannot enumerate roots" and the gate stays open.
+  let roots = null;
   const ctx = {
     get: (name) => {
       if (name === "connection") {
         return { requestRejection: () => (trusted ? undefined : 403) };
       }
-      if (name === "sessions") {
+      if (name === "sessions" && roots !== null) {
         return { list: () => roots.map((cwd) => ({ cwd })) };
       }
       return undefined;
@@ -59,7 +59,7 @@ function mount() {
     routes,
     post,
     setTrusted: (value) => { trusted = value; },
-    trust: (...dirs) => { roots.length = 0; roots.push(...dirs); }
+    trust: (...dirs) => { roots = [...dirs]; }
   };
 }
 
