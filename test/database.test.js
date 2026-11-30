@@ -331,7 +331,7 @@ test("SQL consoles are idea editor tabs, not a visible host database page", () =
   assert.match(client, /showLeftTool/);
   assert.match(client, /activateDatabaseTab/);
   assert.match(client, /__dshDatabaseHotkeys/);
-  assert.match(client, /closeTab\(\) === true/);
+  assert.match(client, /closeTab\(event\) === true/);
 });
 
 test("query results share the editor bottom dock with Git and Run", () => {
@@ -359,4 +359,20 @@ test("query results share the editor bottom dock with Git and Run", () => {
   assert.match(chunk, /function focusTable/);
   assert.match(chunk.slice(chunk.indexOf("function focusTable"), chunk.indexOf("function publishWorkTabs")), /openDbDock\(\)/);
   assert.equal(chunk.slice(chunk.indexOf("function focusTable"), chunk.indexOf("function publishWorkTabs")).includes("activateDatabaseTab"), false);
+});
+
+test("the close chord on the query dock does not close the SQL console above it", () => {
+  const chunk = read("lib/client.database.js");
+  const start = chunk.indexOf("let lastDbSurface");
+  const end = chunk.indexOf("function patchConsole");
+  assert.ok(start >= 0 && end > start, "query-dock close helpers not found");
+  const body = chunk.slice(start, end);
+  assert.match(body, /queryDockIsCurrent\(event\)/);
+  assert.match(body, /closeActiveResultTab\(\)/);
+  assert.match(body, /lastDbSurface === "dock"/);
+  const dockAt = body.indexOf("queryDockIsCurrent");
+  const consoleAt = body.indexOf("closeConsole(workId)");
+  assert.ok(dockAt >= 0 && consoleAt > dockAt, "query dock must be checked before closing the console");
+  // The result tab's close button still closes only that tab.
+  assert.match(chunk, /onClick: \(e\) => \{ e\.stopPropagation\(\); closeTab\(item\.id\); \}/);
 });
