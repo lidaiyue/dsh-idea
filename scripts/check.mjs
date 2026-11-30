@@ -44,6 +44,7 @@ for (const file of files) {
 const pairs = [
   ["lib/highlight.js", "lib/client.js", "/* @highlight-start */", "/* @highlight-end */"],
   ["lib/git/branch-tree.js", "lib/client.git.js", "/* @branch-tree-start */", "/* @branch-tree-end */"],
+  ["lib/database/log-to-sql.js", "lib/client.database.js", "/* @log-to-sql-start */", "/* @log-to-sql-end */"],
 ];
 for (const [src, copy, start, end] of pairs) {
   const a = extractMarked(readFileSync(join(ROOT, src), "utf8"), start, end);
