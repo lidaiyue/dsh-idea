@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,9 +27,10 @@ function extractMarked(text, start, end) {
 const failures = [];
 const files = [
   ...walkJs(join(ROOT, "lib")),
-  ...walkJs(join(ROOT, "test")),
   ...walkJs(join(ROOT, "scripts")),
 ];
+const testDir = join(ROOT, "test");
+if (existsSync(testDir)) files.push(...walkJs(testDir));
 
 // 1. Node syntax check for every JS/MJS file (including browser UMD chunks).
 for (const file of files) {
