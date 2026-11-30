@@ -172,6 +172,22 @@ test("a configuration this process never started reads as idle", async () => {
   }
 });
 
+test("list projections omit run.json env for idle and live entries", async () => {
+  const shell = fakeShell();
+  const runner = new Runner({ get: (name) => (name === "shell" ? shell : undefined) });
+  const entry = { ...ENTRY, env: { SECRET: "s3cret", PORT: "8080" } };
+  try {
+    const idle = runner.list("/tmp", [entry])[0];
+    assert.equal(idle.state, "idle");
+    assert.equal("env" in idle, false);
+    await runner.start("/tmp", entry);
+    const live = runner.list("/tmp", [entry])[0];
+    assert.equal("env" in live, false);
+  } finally {
+    runner.dispose();
+  }
+});
+
 test("starting twice keeps one process", async () => {
   const shell = fakeShell();
   const runner = new Runner({ get: (name) => (name === "shell" ? shell : undefined) });

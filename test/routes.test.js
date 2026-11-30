@@ -10,8 +10,9 @@ import { apply } from "../lib/index.js";
 function mount() {
   const routes = new Map();
   let trusted = true;
-  // Workspaces this fake host has opened. Tests fill it in with `trust()`;
-  // null means "this host cannot enumerate roots" and the gate stays open.
+  // Workspaces this fake host has opened. Tests fill it in with `trust()`.
+  // null means this host cannot enumerate roots; the gate now fails closed
+  // unless the test also sets DSH_IDEA_OPEN_CWD.
   let roots = null;
   const ctx = {
     get: (name) => {
@@ -73,6 +74,7 @@ test("the copy and move routes answer with the landed path", async () => {
     await writeFile(join(root, "a.txt"), "one");
     await mkdir(join(root, "dst"));
     const api = mount();
+    api.trust(root);
     const copied = await api.post("/plugins/dsh-idea/copy", { cwd: root, rel: "a.txt", dir: "dst" });
     assert.equal(copied.status, 200);
     assert.equal(copied.data.rel, "dst/a.txt");
@@ -93,6 +95,7 @@ test("the import route writes base64 bytes and makes folders", async () => {
   const root = await workspace();
   try {
     const api = mount();
+    api.trust(root);
     const payload = { cwd: root, dir: "", rel: "keep/deep/a.bin", data: Buffer.from([0, 1, 2, 250]).toString("base64") };
     const written = await api.post("/plugins/dsh-idea/import", payload);
     assert.equal(written.status, 200);
@@ -119,6 +122,7 @@ test("a secret destination is refused", async () => {
   const root = await workspace();
   try {
     const api = mount();
+    api.trust(root);
     await mkdir(join(root, ".ssh"));
     const res = await api.post("/plugins/dsh-idea/import", { cwd: root, dir: "", rel: ".ssh/x", data: "eA==" });
     assert.equal(res.status, 422);

@@ -99,11 +99,46 @@ test("DSH_IDEA_EXTRA_ROOTS adds a root for a host that cannot enumerate", async 
   }
 });
 
-test("a host with no workspace source at all warns once and stays usable", async () => {
+test("a host with no workspace source at all fails closed and warns once", async () => {
   const messages = [];
   const gate = createWorkspaceGate({ get: () => undefined }, (message) => messages.push(message));
   const root = await dir("dsh-gate-open-");
-  assert.equal((await gate.check(root)).ok, true);
-  assert.equal((await gate.check(root)).ok, true);
+  assert.deepEqual(await gate.check(root), { ok: false, error: "cwd-not-workspace" });
+  assert.deepEqual(await gate.check(root), { ok: false, error: "cwd-not-workspace" });
   assert.equal(messages.length, 1);
+});
+
+test("DSH_IDEA_OPEN_CWD restores fail-open when no workspace source exists", async () => {
+  const previous = process.env.DSH_IDEA_OPEN_CWD;
+  process.env.DSH_IDEA_OPEN_CWD = "1";
+  try {
+    const messages = [];
+    const gate = createWorkspaceGate({ get: () => undefined }, (message) => messages.push(message));
+    const root = await dir("dsh-gate-open-cwd-");
+    assert.equal((await gate.check(root)).ok, true);
+    assert.equal((await gate.check(root)).ok, true);
+    assert.equal(messages.length, 1);
+    assert.match(messages[0], /DSH_IDEA_OPEN_CWD/);
+  } finally {
+    if (previous === undefined) delete process.env.DSH_IDEA_OPEN_CWD;
+    else process.env.DSH_IDEA_OPEN_CWD = previous;
+  }
+});
+
+test("DSH_IDEA_OPEN_CWD does not open a host that can enumerate workspaces but has none", async () => {
+  const previous = process.env.DSH_IDEA_OPEN_CWD;
+  process.env.DSH_IDEA_OPEN_CWD = "1";
+  try {
+    const gate = createWorkspaceGate({
+      get(name) {
+        if (name === "sessions") return { list: () => [] };
+        return undefined;
+      }
+    });
+    const root = await dir("dsh-gate-open-cwd-provider-");
+    assert.deepEqual(await gate.check(root), { ok: false, error: "cwd-not-workspace" });
+  } finally {
+    if (previous === undefined) delete process.env.DSH_IDEA_OPEN_CWD;
+    else process.env.DSH_IDEA_OPEN_CWD = previous;
+  }
 });
