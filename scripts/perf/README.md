@@ -61,7 +61,7 @@ node scripts/perf/measure.mjs session-switch \
 | `chat-scroll` | 滚动**已有**对话，不是流式输出（脚本不会发消息）。 |
 | `editor-lifecycle` | 打开右栏后必须调用 `__dshEditorPanel.open()` 才会挂上编辑器；再收起右栏，切走再切回。检查已画的树是否还在，切回时不要白做目录 / git 请求。 |
 | `git-run` | 打开再关闭 Git / Run，分别等 16s 和约 4.5s，断言 `git/state`、`git/log`、`run/list`、`run/tail` 的轮询已停。 |
-| `large-file` | 在安全的已有会话工作区（`Personal/dsh` 或 `/tmp`，不会打开 EPF/MM、BNGS、Luna 等业务仓库）生成中等、接近和超过 `PAINT_TEXT_MAX`（20 万字符）的临时 JS，测量打开 / 首屏 / 滚动 / 查找 / 打字+撤销，然后删除临时文件。打字必须全部撤销，不允许 `/write`。 |
+| `large-file` | 在安全的已有会话工作区（本机 dsh 工作区或 `/tmp`，不会打开任何业务仓库）生成中等、接近和超过 `PAINT_TEXT_MAX`（20 万字符）的临时 JS，测量打开 / 首屏 / 滚动 / 查找 / 打字+撤销，然后删除临时文件。打字必须全部撤销，不允许 `/write`。 |
 | `all` | 按上表顺序跑完。 |
 
 历史审查里做过的「同页去掉 / 加回插件样式」A/B/A 是一次性因果对照，没有收成常规套件。

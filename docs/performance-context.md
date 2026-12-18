@@ -381,7 +381,7 @@ CPU profile（7 次切会话，interval 100µs）：
 
 - 日期：2026-11-18 10:07–10:08（Asia/Shanghai）。
 - `dsh web` **未重启**，进程仍是 PID 31712。独立 headless Edge，新的 `--user-data-dir`，视口 **1440×900**。
-- 只用已有会话：侧栏「plugins」工作区下的既有会话，cwd 为 `/Users/lucas/Documents/Projects/Personal/dsh/plugins`。没有新建会话，没有发消息，没有打开或改 EPF/MM、BNGS、Luna 等业务仓库。
+- 只用已有会话：侧栏「plugins」工作区下的既有会话，cwd 为本机 plugins 工作区。没有新建会话，没有发消息，没有打开或改任何业务仓库。
 - 测量文件写在该工作区的 `.perf-large-tmp/`（`perf-mid-50k.js` / `perf-near-180k.js` / `perf-over-250k.js`），测完已删除。全程没有 `plugins/dsh-idea/write` 请求。打字后用 `execCommand("undo")` 还原，缓冲区离开时是干净的。
 - 调用方式：`__dshEditorPanel.open()`，再 `openFile(rel)`。页面上出现了 `pre.dce-paint`（单 text node）。
 - 进入页面时标记是 `window.__dshIdeaBuild === "2026-11-17.perf4"`，`window.__dshIdeaHistoryPump === "off"`。高亮规则仍是 18 条 `.dce-paint::highlight(...)`，没有裸的 `::highlight()`（先去掉 `.dce-paint::highlight(` 再数剩余的 `::highlight(`，避免把限定规则误判成裸规则）。
