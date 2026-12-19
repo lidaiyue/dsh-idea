@@ -11,7 +11,11 @@ A minimal IDEA in the DeepSeek Harness right column.
 ## Install
 
 ```sh
-dsh plugin --profile web add /absolute/path/to/dsh-idea
+# Install from npm
+dsh plugin --profile web add @lidaiyue/dsh-idea
+
+# Update to latest
+dsh plugin --profile web add @lidaiyue/dsh-idea@latest
 ```
 
 Restart `dsh web`, then refresh the page.

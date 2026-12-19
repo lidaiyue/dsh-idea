@@ -11,7 +11,11 @@ DSH 右栏里的极简 IDEA。
 ## 安装
 
 ```sh
-dsh plugin --profile web add /absolute/path/to/dsh-idea
+# 从 npm 安装
+dsh plugin --profile web add @lidaiyue/dsh-idea
+
+# 更新到最新版本
+dsh plugin --profile web add @lidaiyue/dsh-idea@latest
 ```
 
 装上后重启 `dsh web`，再刷新页面。
