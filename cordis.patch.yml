@@ -3,4 +3,4 @@
 # (or installs it via `dsh plugin add`).
 - insert:
     - id: code-editor
-      name: 'dsh-idea'
+      name: '@lidaiyue/dsh-idea'
